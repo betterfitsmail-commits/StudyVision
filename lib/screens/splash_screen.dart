@@ -1,27 +1,31 @@
+// lib/screens/splash_screen.dart
+
 import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../core/theme.dart';
+import '../providers/auth_providers.dart';
 
-class SplashScreen extends StatefulWidget {
+class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
 
   @override
-  State<SplashScreen> createState() => _SplashScreenState();
+  ConsumerState<SplashScreen> createState() => _SplashScreenState();
 }
 
-class _SplashScreenState extends State<SplashScreen>
+class _SplashScreenState extends ConsumerState<SplashScreen>
     with TickerProviderStateMixin {
   late AnimationController _controller;
   late AnimationController _typingController;
   late Animation<double> _fadeAnimation;
   late Animation<double> _scaleAnimation;
   late Animation<double> _cursorAnimation;
-  Timer? _repeatTimer;
-  
+
   String _displayText = '';
   final String _fullText = 'StudyVision';
   int _currentIndex = 0;
+  bool _animationDone = false;
 
   @override
   void initState() {
@@ -43,49 +47,60 @@ class _SplashScreenState extends State<SplashScreen>
     _cursorAnimation = Tween<double>(begin: 0, end: 1).animate(
       CurvedAnimation(parent: _typingController, curve: Curves.linear),
     );
-    
+
     _controller.forward();
-    // Start cursor animation so it can blink after typing
     _typingController.repeat(reverse: true);
     _startTyping();
-    // Repeat typing every 10 seconds
-    _startRepeatTimer();
   }
 
   void _startTyping() {
-    // Reset typing state
-    setState(() {
-      _displayText = '';
-      _currentIndex = 0;
-    });
     Future.delayed(const Duration(milliseconds: 800), () {
       _typeNextChar();
     });
   }
 
-  void _startRepeatTimer() {
-    _repeatTimer = Timer.periodic(const Duration(seconds: 10), (timer) {
-      _startTyping();
-    });
-  }
-
   void _typeNextChar() {
+    if (!mounted) return;
     if (_currentIndex < _fullText.length) {
       setState(() {
         _displayText += _fullText[_currentIndex];
         _currentIndex++;
       });
-      // Slower typing - one letter at a time with pause
-      Future.delayed(const Duration(milliseconds: 300), () {
+      Future.delayed(const Duration(milliseconds: 200), () {
         _typeNextChar();
       });
+    } else {
+      // Typing complete — wait a beat then show button
+      Future.delayed(const Duration(milliseconds: 600), () {
+        if (mounted) setState(() => _animationDone = true);
+      });
     }
-    // Typing complete - cursor will continue blinking (already started)
+  }
+
+  void _navigate() {
+    final authState = ref.read(authStateProvider);
+    authState.when(
+      data: (user) {
+        if (user != null) {
+          Navigator.of(context).pushReplacementNamed('/main');
+        } else {
+          Navigator.of(context).pushReplacementNamed('/login');
+        }
+      },
+      loading: () {
+        // Still loading auth — wait and retry
+        Future.delayed(const Duration(milliseconds: 500), () {
+          if (mounted) _navigate();
+        });
+      },
+      error: (_, __) {
+        Navigator.of(context).pushReplacementNamed('/login');
+      },
+    );
   }
 
   @override
   void dispose() {
-    _repeatTimer?.cancel();
     _controller.dispose();
     _typingController.dispose();
     super.dispose();
@@ -112,7 +127,7 @@ class _SplashScreenState extends State<SplashScreen>
         child: SafeArea(
           child: Stack(
             children: [
-              // Decorative background elements
+              // Decorative circles
               Positioned(
                 top: -100,
                 right: -100,
@@ -165,7 +180,7 @@ class _SplashScreenState extends State<SplashScreen>
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Icon with glow effect
+                        // Icon
                         Container(
                           padding: const EdgeInsets.all(24),
                           decoration: BoxDecoration(
@@ -178,12 +193,14 @@ class _SplashScreenState extends State<SplashScreen>
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppTheme.accentBlue.withValues(alpha: 0.3),
+                                color:
+                                    AppTheme.accentBlue.withValues(alpha: 0.3),
                                 blurRadius: 50,
                                 spreadRadius: 5,
                               ),
                               BoxShadow(
-                                color: AppTheme.accentBlueBright.withValues(alpha: 0.2),
+                                color: AppTheme.accentBlueBright
+                                    .withValues(alpha: 0.2),
                                 blurRadius: 30,
                                 spreadRadius: 2,
                               ),
@@ -196,13 +213,14 @@ class _SplashScreenState extends State<SplashScreen>
                               color: Colors.white,
                               boxShadow: [
                                 BoxShadow(
-                                  color: AppTheme.accentBlue.withValues(alpha: 0.2),
+                                  color: AppTheme.accentBlue
+                                      .withValues(alpha: 0.2),
                                   blurRadius: 20,
                                   spreadRadius: 1,
                                 ),
                               ],
                             ),
-                            child: Icon(
+                            child: const Icon(
                               Icons.visibility_rounded,
                               size: 64,
                               color: AppTheme.accentBlue,
@@ -210,7 +228,7 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ),
                         const SizedBox(height: 40),
-                        // Typing text with better styling
+                        // Typing text
                         ShaderMask(
                           shaderCallback: (bounds) => LinearGradient(
                             colors: [
@@ -234,14 +252,15 @@ class _SplashScreenState extends State<SplashScreen>
                                   height: 1.2,
                                 ),
                               ),
-                              // Blinking cursor
                               AnimatedBuilder(
                                 animation: _cursorAnimation,
                                 builder: (context, child) {
-                                  double cursorOpacity = _currentIndex < _fullText.length
-                                      ? 1.0
-                                      : (_cursorAnimation.value > 0.5 ? 1.0 : 0.0);
-                                  
+                                  double cursorOpacity =
+                                      _currentIndex < _fullText.length
+                                          ? 1.0
+                                          : (_cursorAnimation.value > 0.5
+                                              ? 1.0
+                                              : 0.0);
                                   return Opacity(
                                     opacity: cursorOpacity,
                                     child: Container(
@@ -265,9 +284,9 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                         ),
                         const SizedBox(height: 16),
-                        // Subtitle with fade in
                         AnimatedOpacity(
-                          opacity: _currentIndex >= _fullText.length ? 1.0 : 0.0,
+                          opacity:
+                              _currentIndex >= _fullText.length ? 1.0 : 0.0,
                           duration: const Duration(milliseconds: 500),
                           child: Column(
                             children: [
@@ -287,8 +306,10 @@ class _SplashScreenState extends State<SplashScreen>
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
                                     colors: [
-                                      AppTheme.accentBlue.withValues(alpha: 0.5),
-                                      AppTheme.accentBlueBright.withValues(alpha: 0.3),
+                                      AppTheme.accentBlue
+                                          .withValues(alpha: 0.5),
+                                      AppTheme.accentBlueBright
+                                          .withValues(alpha: 0.3),
                                     ],
                                   ),
                                   borderRadius: BorderRadius.circular(2),
@@ -301,21 +322,16 @@ class _SplashScreenState extends State<SplashScreen>
                     ),
                   ),
                   const Spacer(flex: 2),
-                  // Enter button - redesigned
+                  // Get Started button
                   Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 40),
-                    child: AnimatedBuilder(
-                      animation: _controller,
-                      builder: (context, child) {
-                        return FadeTransition(
-                          opacity: _fadeAnimation,
-                          child: child,
-                        );
-                      },
+                    child: AnimatedOpacity(
+                      opacity: _animationDone ? 1.0 : 0.0,
+                      duration: const Duration(milliseconds: 500),
                       child: Container(
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(20),
-                          gradient: LinearGradient(
+                          gradient: const LinearGradient(
                             colors: [
                               AppTheme.accentBlue,
                               AppTheme.accentBlueBright,
@@ -323,7 +339,8 @@ class _SplashScreenState extends State<SplashScreen>
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.accentBlue.withValues(alpha: 0.4),
+                              color:
+                                  AppTheme.accentBlue.withValues(alpha: 0.4),
                               blurRadius: 20,
                               offset: const Offset(0, 8),
                             ),
@@ -332,9 +349,7 @@ class _SplashScreenState extends State<SplashScreen>
                         child: Material(
                           color: Colors.transparent,
                           child: InkWell(
-                            onTap: () {
-                              Navigator.of(context).pushReplacementNamed('/main');
-                            },
+                            onTap: _animationDone ? _navigate : null,
                             borderRadius: BorderRadius.circular(20),
                             child: Container(
                               padding: const EdgeInsets.symmetric(vertical: 20),
@@ -352,7 +367,7 @@ class _SplashScreenState extends State<SplashScreen>
                                     ),
                                   ),
                                   const SizedBox(width: 12),
-                                  Icon(
+                                  const Icon(
                                     Icons.arrow_forward_rounded,
                                     color: Colors.white,
                                     size: 22,

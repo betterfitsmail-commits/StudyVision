@@ -1,0 +1,710 @@
+﻿ 
+ 
+ 
+Custom  Dashboard  Integration  and  
+Data
+ 
+Access
+ 
+Guide
+  
+for  
+ 
+Protonest  Connect
+   
+
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+Introduction  to  Custom  Dashboard  Integration   
+ This  guide  provides  developers  and  business  users  with  the  essential  steps  and  resources  needed  
+to
+ 
+leverage
+ 
+Protonest
+ 
+Connect's
+ 
+API-first
+ 
+architecture
+ 
+and
+ 
+build
+ 
+their
+ 
+own
+ 
+custom
+ 
+user
+ 
+interfaces.
+ 
+The
+ 
+platform
+ 
+grants
+ 
+direct
+ 
+access
+ 
+to
+ 
+secure
+ 
+data
+ 
+streams
+ 
+and
+ 
+device
+ 
+control
+ 
+functionalities,
+ 
+moving
+ 
+beyond
+ 
+the
+ 
+standard
+ 
+dashboard
+ 
+to
+ 
+unlock
+ 
+deep
+ 
+integration
+ 
+potential.
+ 
+1.  Accessing  the  Development  Toolkit  
+The  platform  provides  extensive  developer  integration  support:  
+ΓùÅ  API  Documentation  (Documentation  Hub):  Centralized  documentation  accessible  
+from
+ 
+the
+ 
+landing
+ 
+page,
+ 
+providing
+ 
+endpoint
+ 
+descriptions
+ 
+and
+ 
+parameter
+ 
+specifications.
+ ΓùÅ  Interactive  Testing:  Swagger-based  interfaces  allow  developers  to  test  API  calls  and  
+examine
+ 
+responses
+ 
+live.
+ ΓùÅ  Integration  Guides:  Device-specific  setup  instructions  and  sample  code  are  provided  to  
+accelerate
+ 
+development.
+  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+Figure  1:  Developer  Toolkit  Access  and  Custom  UI  Preparation  Flow  
+  1  
+
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+2.  Dashboard  Authentication  (JWT)  
+All  custom  UI  interactions  must  be  authenticated  using  the  JWT  Token  acquired  during  user  
+login:
+ 
+1.  Authorization:  The  custom  UI  includes  the  valid  JWT  Token  in  the  header  (X-Token)  
+of
+ 
+every
+ 
+REST
+ 
+API
+ 
+request
+ 
+to
+ 
+authorize
+ 
+the
+ 
+user.
+ 
+This
+ 
+token
+ 
+lasts
+ 
+for
+ 
+24
+ 
+hours
+ 
+and
+ 
+enforces
+ 
+security
+ 
+across
+ 
+all
+ 
+data
+ 
+retrieval
+ 
+and
+ 
+control
+ 
+actions
+ 
+by
+ 
+verifying
+ 
+the
+ 
+user's
+ 
+identity
+ 
+and
+ 
+permissions
+ 
+on
+ 
+the
+ 
+server
+ 
+side.
+ 
+2.  Session  Renewal:  The  UI  must  be  coded  to  use  the  Refresh  Token  to  automatically  call  
+the
+ /get-new-token API  when  the  JWT  expires,  ensuring  a  seamless  user  experience  
+for
+ 
+up
+ 
+to
+ 
+7
+ 
+days
+.
+ 
+ 
+Figure  2:  User  Authentication  and  Seamless  Session  Renewal  Flow  
+ 
+ 
+  2  
+
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+Authentication  APIs  (Required  for  Session  Management):   
+ΓùÅ  Prefix:  https://api.protonestconnect.co/api/v1/user  ΓùÅ  Authorization:  The  JWT  Token  (X-Token)  is  required  in  the  header  for  all  subsequent  
+REST
+ 
+API
+ 
+calls.
+ 
+API  1:  Get  Token  (Login)  
+Γùï  Endpoint:  /get-token  Γùï  Method:  POST   Γùï  Use:  Obtains  the  JWT  (valid  24h)  and  Refresh  Token  (valid  7  days).  Γùï  Request  Payload:  JSON  {    "email":  "user@example.com",    "password":  "YOUR_SECRET_KEY"  }  
+Γùï  Note:  The  password  required  here  is  the  Secret  Key  obtained  from  the  Protonest  
+web
+ 
+dashboard,
+ 
+not
+ 
+the
+ 
+user's
+ 
+login
+ 
+password.
+ 
+API  2:  Renew  Token  
+Γùï  Endpoint:  /get-new-token  Γùï  Method:  GET  Γùï  Use:  Refreshes  the  session  when  the  JWT  expires.  Γùï  Request  Headers:  X-Refresh-Token:  <Your  Refresh  Token>  
+ 
+ 
+  3  
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+ 
+     
+Table  1:  Authentication  API  Response  Definitions  (Success  &  Error  States)    
+3.  Data  Retrieval  and  Control  Mechanisms  
+Your  custom  dashboard  can  securely  access  and  manage  all  critical  aspects  of  your  IoT  
+deployment:
+ 
+ΓùÅ  Real-Time  Stream  /  State  Data:  Your  dashboard  can  instantly  display  the  most  current  
+information,
+ 
+such
+ 
+as
+ 
+live
+ 
+sensor
+ 
+measurements
+ 
+(
+Stream
+ 
+Data
+,
+ 
+e.g.,
+ 
+temperature
+ 
+trends)
+ 
+or
+ 
+the
+ 
+device's
+ 
+immediate
+ 
+operational
+ 
+configuration
+ 
+(
+State
+ 
+Data
+).
+ 
+This
+ 
+State
+ 
+Data
+ 
+includes
+ 
+not
+ 
+only
+ 
+simple
+ 
+ON/OFF
+ 
+statuses
+ 
+but
+ 
+also
+ 
+complex
+ 
+settings
+ 
+like
+ 
+the
+ 
+current
+ 
+motor
+ 
+speed,
+ 
+valve
+ 
+position
+ 
+percentage,
+ 
+or
+ 
+target
+ 
+humidity
+ 
+level.
+ 
+This
+ 
+enables
+ 
+immediate
+ 
+monitoring
+ 
+and
+ 
+decision-making.
+ 
+ΓùÅ  Historical  Data:  You  can  query  and  visualize  past  sensor  readings  over  specific  time  
+ranges,
+ 
+enabling
+ 
+historical
+ 
+analysis
+ 
+and
+ 
+reporting.
+ 
+ΓùÅ  Update  State  (Device  Control):  This  is  the  command  center.  You  can  send  instructions  
+to
+ 
+your
+ 
+devices
+ 
+(e.g.,
+ 
+changing
+ 
+a
+ 
+setting
+ 
+or
+ 
+turning
+ 
+a
+ 
+motor
+ 
+ON)
+ 
+directly
+ 
+from
+ 
+your
+ 
+custom
+ 
+UI.
+ 
+These  APIs  securely  pull  authenticated  time-series  and  state  data.  
+ΓùÅ  Prefix:  https://api.protonestconnect.co/api/v1/user  ΓùÅ  Headers  Required:  X-Token:  <Your  JWT  Token>    4  
+Function  API  Endpoint  Success  Output  (200)  Common  Errors  (400/500)  
+Get  Token   /get-token  Status:  "Success",  Data:  JWT  Token  (24h)  +  Refresh  Token  (7d)  
+Invalid  credentials,  User  not  found,  Email  not  verified.  
+Renew  Token  
+/get-new-token  Status:  "Success",  Data:  New  JWT  +  New  Refresh  Token  
+Invalid  refresh  token.  A  refresh  token  is  required.  
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+ 
+Table  2:  Communication  Protocols  and  Interaction  Patterns   
+A.
+ 
+Data
+ 
+Retrieval
+ 
+(REST
+ 
+APIs)
+ Custom  UIs  use  two  primary  mechanisms  (REST  APIs  and  WebSockets)  to  interact  with  the  
+Protonest-Connect
+ 
+Backend:
+ 
+a)  Historical  Data  (User)  Retrieves  time-series  data  records  associated  with  the  current  authenticated  user's  account  and  
+all
+ 
+their
+ 
+devices
+ Γùï  Endpoint:  /get-stream-data/user  Γùï  Method:  POST     
+  5  
+Function  Technical  Mechanism  Primary  Use  in  Custom  UI  
+Historical  &  Current  Data  
+REST  APIs  (HTTPS)  Used  to  retrieve  time-series  data  (e.g.,  /get-stream-data/device)  and  last-known  configuration  state  (e.g.,  /get-state-details/device/topic).  
+Real-Time  Updates  
+WebSockets  Used  for  live  data  streaming.  The  backend  pushes  new  sensor  readings  and  state  changes  instantly  to  the  UI,  avoiding  the  need  for  constant  polling.  The  UI  connects  using  the  format:  wss://<url>/ws?token=<encodedToken>.  
+Device  Control  REST  API  (POST)  Used  to  send  commands.  The  UI  sends  a  JSON  payload  to  the  /update-state-details API,  and  the  backend  relays  the  command  to  the  device  via  MQTT.  The  IoT  device  can  also  initiate  state  changes  (commands)  by  publishing  data  to  the  appropriate  topic.  Example:  {"valve":  ΓÇ£OPENΓÇ¥} 
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+Γùï  Request  Payload:  ( Example)  JSON   {    "startTime":  "2025-10-24T00:00:00Z",    "endTime":  "2025-10-27T00:00:00Z",    "pagination":  "0",    "pageSize":  "5"  }   Γùï  Format:  Dates  must  be  in  ISO-8601  format.  
+b)  Historical  Data  (Specific  Device)  Retrieves  time-series  data  records  for  a  single,  specified  device.  Γùï  Endpoint:  /get-stream-data/device  Γùï  Method:  POST  Γùï  Request  Payload:   ( Example)  JSON   {    "deviceId":  "device0000",    "startTime":  "2025-10-24T00:00:00Z",    "endTime":  "2025-10-27T00:00:00Z",    "pagination":  "0",    "pageSize": "5"  }    
+   
+  6  
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+c)  Historical  Data  (Specific  Device  &  Topic)  Retrieves  time-series  data  for  a  specific  topic  on  a  specific  device.  Γùï  Endpoint:  /get-stream-data/device/topic  Γùï  Method:  POST  Γùï  Request  Payload:   ( Example)  JSON  {    "deviceId":  "device0000",    "topic":  "temp4/new",    "startTime":  "2025-10-24T00:00:00Z",    "endTime":  "2025-10-27T00:00:00Z",    "pagination":  "0",    "pageSize":  "5"  }   d)  Current  State  (Specific  Topic)  Retrieves  the  last-known  retained  state  value  and  timestamp  for  a  specific  topic  suffix  on  a  
+single
+ 
+device.
+ Γùï  Endpoint:  /get-state-details/device/topic  Γùï  Method:  POST  Γùï  Request  Payload:   ( Example)  JSON  {    "deviceId":  "device0000",    "topic": "temp5/new"  }        7  
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+e)  All  Device  States  Retrieves  the  last-known  retained  state  values  for  all  current  state  topics  associated  with  the  
+specified
+ 
+device.
+ Γùï  Endpoint:  /get-state-details/device  Γùï  Method:  POST  Γùï  Request  Payload:   ( Example)  JSON  {    "deviceId":  "device0000"  }  
+These  APIs  securely  pull  authenticated  time-series  and  state  data  into  your  custom  UI.  
+ 
+Function  API  Endpoint  Success  Output  (200)  Common  Errors  (400/500)  
+Historical  Data  (User)  
+/get-stream-data/user 
+ 
+Status:  "Success",  Data:  List  of  records  
+Invalid  token,  Invalid  date  format,  User  not  found,  Internal  server  error.  
+ 
+Historical  Data  (Device)  
+/get-stream-data/device  
+  
+Status:  "Success",  Data:  List  of  records  
+Invalid  token,  Device  not  found,  Device  does  not  belong  to  the  user.  
+ 
+Current  State  (Topic)  
+/get-state-details/device/topic 
+ 
+Status:  "Success",  Data:  Payload  with  timestamp  (JSON  format)  
+ 
+Device  not  found,  No  state  data  found,  Invalid  token.  
+ 
+All  Device  States  
+/
+get-state-detai
+ls/device
+ 
+ 
+Status:  "Success",  Data:  List  of  all  state  topics  
+Invalid  token,  No  state  data  found,  Device  not  found.  
+ 
+Table  3:  REST  API  Response  Definitions  (Success  &  Error  States)  
+ 
+ 
+   8  
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+Example  Scenario:  Get  Stream  Data  for  a  Specific  User  
+ ∩┐½  Endpoint:  https://api.protonestconnect.co/api/v1/user/get-stream-data/user  ∩┐½  Input:  Requires startTime,  endTime,  pagination,  and  pageSize strings,  all  
+using
+ 
+the
+ 
+ISO-8601
+ 
+date
+ 
+format
+ 
+(e.g.,
+ 2025-10-23T00:00:00Z).  User  details  are  
+fetched
+ 
+directly
+ 
+from
+ 
+the
+ 
+JWT
+ 
+used.
+ 
+ 
+ 
+Example  Input  (JSON):   {      "startTime":"2025-10-24T00:00:00Z",      "endTime":"2025-10-27T00:00:00Z",      "pagination":"0",      "pageSize":"5"  }   
+∩┐½  Success  Output  (200):       
+ 
+ 
+ 
+           
+Figure
+ 
+3:
+ 
+Success
+ 
+message
+ 
+  9  
+
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+∩┐½  Error  Outputs  (400/500):   
+                 
+  Figure  4:  Error  messages  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+  10  
+
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+B.  Device  Control  and  Management  These  endpoints  provide  active  control  over  device  operations  and  data  lifecycle  management.  
+They
+ 
+allow
+ 
+for
+ 
+the
+ 
+modification
+ 
+of
+ 
+persistent
+ 
+device
+ 
+states
+ 
+(commanding)
+ 
+and
+ 
+the
+ 
+permanent
+ 
+removal
+ 
+of
+ 
+obsolete
+ 
+time-series
+ 
+data
+ 
+or
+ 
+topics
+ 
+to
+ 
+maintain
+ 
+system
+ 
+hygiene.
+ 
+a)  Update  State  (Control  Device)  
+Sends  a  command  payload  to  update  or  create  a  value  for  a  persistent  state  topic  (e.g.,  turning  
+a
+ 
+switch
+ 
+ON).
+ 
+Γùï  Endpoint:  /update-state-details  Γùï  Method:  POST  Γùï  Request  Payload:   ( Example)  JSON  {    "deviceId":  "device0000",    "topic":  "temp5/new",    "payload":  {      "humidity":  100    }  }  
+Γùï  Note:  The  payload object  can  contain  any  key-value  pairs  required  by  your  
+device
+ 
+logic.
+ 
+ 
+ 
+ 
+ 
+ 
+  11  
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+b)  Delete  Stream  Data  
+Permanently  removes  specific  time-series  data  records  using  their  unique  Data  IDs.  
+Γùï  Endpoint:  /delete-stream-data-by-id  Γùï  Method:  DELETE Γùï  Request  Payload:   ( Example)   JSON  {    "deviceId":  "device0000",    "topic":  "temp3",    "dataIds":  [      "94a97caf-933d-40b7-88f1-100f2f85f7d6",      "110ccff4-70f9-4ebc-bad1-d112034b7e36"    ]  }  
+Γùï  Tip:  dataIds are  obtained  via  the  Data  Retrieval  APIs  (Section  3).  
+c)  Delete  State  Topic  
+Removes  a  persistent  state  topic  and  its  last-known  configuration  value  from  the  system.  
+Γùï  Endpoint:  /delete-state-topic  Γùï  Method:  DELETE  Γùï  Request  Payload:   ( Example)  JSON  {    "deviceId":  "device0000",    "topic":  "temp3"  }  
+  12  
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+ Function  API  Endpoint  Success  Output  (200)  Common  Errors  (400/500)  
+Update/POST  State  (Control)  
+/update-state-details  
+Status:  "Success",  Data:  Updated  payload  
+Invalid  token,  Device  not  found,  Payload  cannot  be  empty.  
+Delete  Stream  Data  
+/delete-stream-data-by-id  
+Status:  "Success",  Data:  "Stream  data  deleted  successfully"  
+Invalid  token,  Device  not  found,  Device  does  not  belong  to  the  user.  
+Delete  State  Topic  
+/delete-state-topic  
+Status:  "Success",  Data:  "State  deleted  successfully"  
+Invalid  token,  No  state  data  found  for  this  topic.  
+ 
+Table  4:  Device  Control  API  Response  Definitions  (Success  &  Error  States)  
+ 
+ 
+ 
+ 
+ 
+ 
+ 
+    
+  13  
+Custom  Dashboard  Integration  and  Data  Access  Guide   for  Protonest  Connect     
+ 
+C.  Real-Time  Data  Streaming  (WebSockets)  
+For  live,  sub-second  data  updates  to  your  charts  and  gauges,  the  custom  UI  must  use  
+WebSockets.
+ 
+ΓùÅ  Connection  URL:  The  UI  establishes  a  secure  WebSocket  connection:  wss://<url>/ws?token=<encodedToken>.  ΓùÅ  Authorization:  The  encodedToken is  the  JWT  token  obtained  during  login.  
+ 
+ 
+Figure  5:  WebSocket  Connection  Establishment  for  Real-Time  Access  
+ 
+ΓùÅ  Subscription  Channels:  Once  connected,  subscribe  to  these  paths  to  receive  updates:  1.  State  Updates:  /topic/state/<deviceId>  2.  Stream  Updates:  /topic/stream/<deviceId> 
+ 
+Figure  6:  Real-Time  Data  Streaming  and  Visualization  Flow  (Device  to  Dashboard)  
+ 
+ΓùÅ  The  WebSocket  Connection  gets  CLOSED  when  the  User  Dashboard  is  closed.  
+  14  
+

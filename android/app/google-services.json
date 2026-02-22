@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "473855303494",
+    "project_id": "smartglasses-d007a",
+    "storage_bucket": "smartglasses-d007a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:473855303494:android:59ea4d002b808dfd134f47",
+        "android_client_info": {
+          "package_name": "com.lenseai.lenseai_app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA7ZemctgRB4rBS2UXqWTlTDaxOI03M1Vg"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,45 @@
+{
+    "functions": [
+        {
+            "source": "functions",
+            "codebase": "default",
+            "ignore": [
+                "node_modules",
+                ".git",
+                "firebase-debug.log",
+                "firebase-debug.*.log",
+                "*.local"
+            ],
+            "predeploy": [
+                "npm --prefix \"$RESOURCE_DIR\" run build"
+            ]
+        }
+    ],
+    "firestore": {
+        "rules": "firestore.rules",
+        "indexes": "firestore.indexes.json"
+    },
+    "flutter": {
+        "platforms": {
+            "android": {
+                "default": {
+                    "projectId": "smartglasses-d007a",
+                    "appId": "1:473855303494:android:59ea4d002b808dfd134f47",
+                    "fileOutput": "android/app/google-services.json"
+                }
+            },
+            "dart": {
+                "lib/firebase_options.dart": {
+                    "projectId": "smartglasses-d007a",
+                    "configurations": {
+                        "android": "1:473855303494:android:59ea4d002b808dfd134f47",
+                        "ios": "1:473855303494:ios:506417e7e4eac650134f47",
+                        "macos": "1:473855303494:ios:506417e7e4eac650134f47",
+                        "web": "1:473855303494:web:1569745e1298f13e134f47",
+                        "windows": "1:473855303494:web:34c1bea8624156a0134f47"
+                    }
+                }
+            }
+        }
+    }
+}

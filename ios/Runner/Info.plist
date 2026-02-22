@@ -45,5 +45,11 @@
 	<true/>
 	<key>UIApplicationSupportsIndirectInputEvents</key>
 	<true/>
+	<key>NSBluetoothAlwaysUsageDescription</key>
+	<string>StudyVision needs Bluetooth to connect to your smart glasses.</string>
+	<key>NSBluetoothPeripheralUsageDescription</key>
+	<string>StudyVision needs Bluetooth to connect to your smart glasses.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>StudyVision needs location access to scan for nearby smart glasses.</string>
 </dict>
 </plist>
